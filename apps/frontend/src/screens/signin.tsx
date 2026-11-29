@@ -29,7 +29,7 @@ export function Signin(){
              <Input className="input" placeholder="password" ref={passRef} ></Input>
             </div>
              <div>
-                  <Button className="button" onClick={handleSignin}> SIGNIN</Button>
+                  <Button className="button cursor-pointer" onClick={handleSignin}> SIGNIN</Button>
             </div>
         </div>
     )

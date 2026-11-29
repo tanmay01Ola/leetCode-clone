@@ -55,12 +55,29 @@ problemRouter.get("/" , auth , async(req : Auth,res)=>{
             message : "BAD_REQUEST"
         }))
     }
-    const problems = await db.orm.public.Problems.where({difficultyLevel : "easy"}).limit(10).all();
-    console.log("PROBLEMSSSSS====" , problems);
-    
-
+   const problems = await db.orm.public.Problems.select("id","CPUlimit" , "description" ,"problemStatement", "difficultyLevel", "memoryLimit","submit").limit(10).all()
     res.json({
         problems : problems
     })
     
+})
+
+problemRouter.get("/:problemId" , auth , async(req : Auth , res) =>{
+    console.log("fdshjkfasdfjhdsfkjsdhfksahfasfhskdjfskdj")
+      const userId = req.id;
+      if(!userId){
+        return res.status(400).json({
+            message : "USER_NOT_FOUND"
+        })
+      }
+      const problemId = req.params.problemId;
+      if(!(typeof problemId === 'string')){
+        return res.status(401).json({
+            message : "BAD_REQUEST"
+        })
+      }
+      const problem = await db.orm.public.Problems.select("id","CPUlimit" , "description", "difficultyLevel","memoryLimit" ,"problemStatement" ,"submit").where({id : problemId}).first();
+      res.json({
+        problem : problem
+      })
 })

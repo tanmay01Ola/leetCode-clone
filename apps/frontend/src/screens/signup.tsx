@@ -45,7 +45,7 @@ const roleRef = useRef<HTMLSelectElement>(null);
 </NativeSelect>
             </div>
             <div>
-                  <Button className="button" onClick={handleSignup}> SIGNUP</Button>
+                  <Button className="button cursor-pointer" onClick={handleSignup}> SIGNUP</Button>
             </div>
 
         </div>
