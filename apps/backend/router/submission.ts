@@ -15,6 +15,7 @@ if(!userId){
 }
     const problemId = req.params.problemId;
     if(!(typeof problemId === "string")){
+        console.log("PROBMEiN")
          return(
             res.status(400).json({
                 message : "BAD_REQUEST"
@@ -36,7 +37,6 @@ if(!userId){
     problemId : problemId
    })
     const submissionId = response.id
-
     const job = {
         problemId,
         code ,
@@ -61,6 +61,7 @@ submissionRouter.get("/:problemId", auth , async(req : Auth ,res)=>{
     }
     const problemId = req.params.problemId;
     if(! (typeof problemId === "string")){
+        console.log("problem wali problem")
         return(res.status(400).json({
             message : "BAD_REQUEST"
         }))
@@ -69,7 +70,6 @@ submissionRouter.get("/:problemId", auth , async(req : Auth ,res)=>{
         problemId : problemId,
         userId : userId
     }).first()
-    console.log("RESPONSE =" , response)
     if(response?.status === "accepted"){
        return  res.json({
             message : "accepted"

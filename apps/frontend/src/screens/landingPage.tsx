@@ -39,7 +39,7 @@ export function LandingPage(){
                 <div>
                 {p.description}
                 </div>
-                <div>
+                <div className={`${p.difficultyLevel==="easy" ? "text-green-500" : p.difficultyLevel==="medium" ? "text-orange-500" : "text-red-500"}`}>
                 {p.difficultyLevel}
                 </div>
              </div>)}

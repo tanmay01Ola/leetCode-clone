@@ -9,7 +9,6 @@ import type { Auth } from "../middlewares/authMiddleware";
 
 problemRouter.post("/addProblem" ,auth ,async (req : Auth,res)=>{
     const userId = req.id
-    console.log("ID ==" , userId)
     if(!userId){
         return(res.status(402).json({
             message : "USER NOT LOGGED IN"
@@ -55,7 +54,7 @@ problemRouter.get("/" , auth , async(req : Auth,res)=>{
             message : "BAD_REQUEST"
         }))
     }
-   const problems = await db.orm.public.Problems.select("id","CPUlimit" , "description" ,"problemStatement", "difficultyLevel", "memoryLimit","submit").limit(10).all()
+   const problems = await db.orm.public.Problems.select("id","CPUlimit" , "description" ,"problemStatement", "difficultyLevel", "memoryLimit","submit").limit(10).all();
     res.json({
         problems : problems
     })
@@ -63,7 +62,6 @@ problemRouter.get("/" , auth , async(req : Auth,res)=>{
 })
 
 problemRouter.get("/:problemId" , auth , async(req : Auth , res) =>{
-    console.log("fdshjkfasdfjhdsfkjsdhfksahfasfhskdjfskdj")
       const userId = req.id;
       if(!userId){
         return res.status(400).json({
