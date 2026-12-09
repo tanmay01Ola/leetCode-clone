@@ -4,7 +4,7 @@ import { auth, type Auth } from "../middlewares/authMiddleware";
 import { db } from "db/client";
 import { submissionBody } from "../zod";
 import {redisClient} from "../../worker/client";
-import {WorkerLoop} from "../../worker/index"
+import {Worker} from "../../worker/index"
   await redisClient.connect()
 submissionRouter.post("/:problemId",auth ,  async(req : Auth   ,res)=>{
 const userId = req.id;
@@ -29,25 +29,25 @@ if(!userId){
         }))
     }
     const {code , language } = parsedBody.data;
-   const response = await db.orm.public.ProblemStatus.create({
-    userId : userId,
-    code : code,
-    language :language,
-    status : "accepted",
-    problemId : problemId
+   const response = await db.transaction(async(tx)=>{
+  const problemStatus =await tx.orm.public.ProblemStatus.upsert({
+        create : {problemId : problemId , userId : userId , status : "attempted"},
+        update : {status : "attempted"}
+    });
+   const submission =await tx.orm.public.Submission.create({
+        problemId : problemId,
+        userId : userId,
+        code : code,
+        language : language,
+        status : "attempted"
+    })
+    return {problemStatus, submission};
    })
-    const submissionId = response.id
-    const job = {
-        problemId,
-        code ,
-        language ,
-        submissionId
-    }
-       await redisClient.lPush("problems" , JSON.stringify({job}))
-   WorkerLoop() ;
+
+Worker(problemId, response.submission.code ,response.submission.language , response.submission.id)
     res.json({
-        message : "processing..",
-       submitId : submissionId   
+        message : "processing.."  ,
+        submissionId : response.submission.id
     })
 
 })
@@ -61,15 +61,11 @@ submissionRouter.get("/:problemId", auth , async(req : Auth ,res)=>{
     }
     const problemId = req.params.problemId;
     if(! (typeof problemId === "string")){
-        console.log("problem wali problem")
         return(res.status(400).json({
             message : "BAD_REQUEST"
         }))
     }
-    const response = await db.orm.public.ProblemStatus.whereUnique({
-        problemId : problemId,
-        userId : userId
-    }).first()
+   const response = await db.orm.public.Submission.first({problemId : problemId, userId  : userId});
     if(response?.status === "accepted"){
        return  res.json({
             message : "accepted"

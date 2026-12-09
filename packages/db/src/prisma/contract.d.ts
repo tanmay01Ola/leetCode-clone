@@ -23,9 +23,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ecf3d823c75381e7dd9b4c535549bca199783154f907409071415c12027da275'>;
+  StorageHashBase<'d5913388dab813a413230061727df029630ac014733ed92b572096777360b54b'>;
 export type ExecutionHash =
-  ExecutionHashBase<'5ef045b0a63948919f0dd2eaaa98ed8ab6f275409a34e176060f7c5970ea5e62'>;
+  ExecutionHashBase<'068f2d60e59d9ca3749c1b32a217829fe3d5db31a32276397f65d3ab8ba37619'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -248,13 +248,25 @@ type FieldTypeOverrides = {
         };
       };
       readonly ProblemStatus: {
-        readonly language: {
-          readonly output: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'ccc';
-          readonly input: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'ccc';
-        };
         readonly status: {
           readonly output: 'not_attempted' | 'attempted' | 'accepted';
           readonly input: 'not_attempted' | 'attempted' | 'accepted';
+        };
+      };
+      readonly Submission: {
+        readonly language: {
+          readonly output: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'cpp';
+          readonly input: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'cpp';
+        };
+        readonly status: {
+          readonly output: 'accepted' | 'attempted';
+          readonly input: 'accepted' | 'attempted';
+        };
+      };
+      readonly Test_Cases: {
+        readonly visibiliy: {
+          readonly output: 'sample' | 'hidden';
+          readonly input: 'sample' | 'hidden';
         };
       };
       readonly User: {
@@ -286,13 +298,25 @@ type ColumnTypeOverrides = {
       };
     };
     readonly ProblemStatus: {
-      readonly language: {
-        readonly output: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'ccc';
-        readonly input: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'ccc';
-      };
       readonly status: {
         readonly output: 'not_attempted' | 'attempted' | 'accepted';
         readonly input: 'not_attempted' | 'attempted' | 'accepted';
+      };
+    };
+    readonly Submission: {
+      readonly language: {
+        readonly output: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'cpp';
+        readonly input: 'javascript' | 'typescript' | 'go' | 'rust' | 'python' | 'cpp';
+      };
+      readonly status: {
+        readonly output: 'accepted' | 'attempted';
+        readonly input: 'accepted' | 'attempted';
+      };
+    };
+    readonly Test_Cases: {
+      readonly visibiliy: {
+        readonly output: 'sample' | 'hidden';
+        readonly input: 'sample' | 'hidden';
       };
     };
     readonly User: {
@@ -317,9 +341,7 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 
 export namespace Models {
   export type public_ProblemStatus = {
-    code: FieldOutputTypes['public']['ProblemStatus']['code'];
     id: FieldOutputTypes['public']['ProblemStatus']['id'];
-    language: FieldOutputTypes['public']['ProblemStatus']['language'];
     problemId: FieldOutputTypes['public']['ProblemStatus']['problemId'];
     status: FieldOutputTypes['public']['ProblemStatus']['status'];
     userId: FieldOutputTypes['public']['ProblemStatus']['userId'];
@@ -339,7 +361,32 @@ export namespace Models {
     submitId: FieldOutputTypes['public']['Problems']['submitId'];
     ProblemStatus: public_ProblemStatus[];
     admin: public_User;
-    readonly [RelationKeys]?: 'ProblemStatus' | 'admin';
+    submissionStatus: public_Submission[];
+    test_Cases: public_Test_Cases[];
+    readonly [RelationKeys]?: 'ProblemStatus' | 'admin' | 'submissionStatus' | 'test_Cases';
+  };
+  export type public_Submission = {
+    code: FieldOutputTypes['public']['Submission']['code'];
+    id: FieldOutputTypes['public']['Submission']['id'];
+    language: FieldOutputTypes['public']['Submission']['language'];
+    problemId: FieldOutputTypes['public']['Submission']['problemId'];
+    status: FieldOutputTypes['public']['Submission']['status'];
+    testCasesPassed: FieldOutputTypes['public']['Submission']['testCasesPassed'];
+    totalTestCases: FieldOutputTypes['public']['Submission']['totalTestCases'];
+    userId: FieldOutputTypes['public']['Submission']['userId'];
+    problem: public_Problems;
+    user: public_User;
+    readonly [RelationKeys]?: 'problem' | 'user';
+  };
+  export type public_Test_Cases = {
+    expected_output: FieldOutputTypes['public']['Test_Cases']['expected_output'];
+    id: FieldOutputTypes['public']['Test_Cases']['id'];
+    input: FieldOutputTypes['public']['Test_Cases']['input'];
+    order: FieldOutputTypes['public']['Test_Cases']['order'];
+    problemId: FieldOutputTypes['public']['Test_Cases']['problemId'];
+    visibiliy: FieldOutputTypes['public']['Test_Cases']['visibiliy'];
+    problem: public_Problems;
+    readonly [RelationKeys]?: 'problem';
   };
   export type public_User = {
     email: FieldOutputTypes['public']['User']['email'];
@@ -349,7 +396,8 @@ export namespace Models {
     username: FieldOutputTypes['public']['User']['username'];
     ProblemStatus: public_ProblemStatus[];
     problems: public_Problems[];
-    readonly [RelationKeys]?: 'ProblemStatus' | 'problems';
+    submissionStatus: public_Submission[];
+    readonly [RelationKeys]?: 'ProblemStatus' | 'problems' | 'submissionStatus';
   };
 }
 
@@ -357,6 +405,8 @@ export declare const models: {
   public: {
     ProblemStatus: Models.public_ProblemStatus;
     Problems: Models.public_Problems;
+    Submission: Models.public_Submission;
+    Test_Cases: Models.public_Test_Cases;
     User: Models.public_User;
   };
 };
@@ -471,19 +521,7 @@ type ContractBase = Omit<
             };
             readonly ProblemStatus: {
               columns: {
-                readonly code: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
                 readonly id: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly language: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
@@ -513,7 +551,7 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['userId', 'problemId'] }];
+              uniques: readonly [];
               indexes: readonly [
                 {
                   readonly name: 'ProblemStatus_problemId_idx_0024556d';
@@ -550,6 +588,180 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Submission: {
+              columns: {
+                readonly code: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly language: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly problemId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly testCasesPassed: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly totalTestCases: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Submission_problemId_idx_0024556d';
+                  readonly prefix: 'Submission_problemId_idx';
+                  readonly columns: readonly ['problemId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Submission_userId_idx_a489d58a';
+                  readonly prefix: 'Submission_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Submission';
+                    readonly columns: readonly ['problemId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Problems';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Submission';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly Test_Cases: {
+              columns: {
+                readonly expected_output: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly input: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly order: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly problemId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly visibiliy: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'hidden'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'Test_Cases_problemId_idx_0024556d';
+                  readonly prefix: 'Test_Cases_problemId_idx';
+                  readonly columns: readonly ['problemId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Test_Cases';
+                    readonly columns: readonly ['problemId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Problems';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -608,7 +820,7 @@ type ContractBase = Omit<
             };
             readonly language: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['javascript', 'typescript', 'go', 'rust', 'python', 'ccc'];
+              readonly values: readonly ['javascript', 'typescript', 'go', 'rust', 'python', 'cpp'];
             };
             readonly Role: {
               readonly kind: 'valueSet';
@@ -617,6 +829,14 @@ type ContractBase = Omit<
             readonly Status: {
               readonly kind: 'valueSet';
               readonly values: readonly ['not_attempted', 'attempted', 'accepted'];
+            };
+            readonly submissionStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['accepted', 'attempted'];
+            };
+            readonly testCaseVisibility: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['sample', 'hidden'];
             };
           };
         };
@@ -634,6 +854,14 @@ type ContractBase = Omit<
       readonly model: 'ProblemStatus';
     };
     readonly Problems: { readonly namespace: 'public' & NamespaceId; readonly model: 'Problems' };
+    readonly Submission: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Submission';
+    };
+    readonly Test_Cases: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'Test_Cases';
+    };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
   };
   readonly domain: {
@@ -700,6 +928,28 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly submissionStatus: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Submission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['problemId'];
+                };
+              };
+              readonly test_Cases: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Test_Cases';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['problemId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Problems';
@@ -719,15 +969,7 @@ type ContractBase = Omit<
           };
           readonly ProblemStatus: {
             readonly fields: {
-              readonly code: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
               readonly id: {
-                readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly language: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -771,12 +1013,137 @@ type ContractBase = Omit<
               readonly table: 'ProblemStatus';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly problemId: { readonly column: 'problemId' };
+                readonly status: { readonly column: 'status' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly Submission: {
+            readonly fields: {
+              readonly code: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly language: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly problemId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly testCasesPassed: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly totalTestCases: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly problem: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Problems';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['problemId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Submission';
+              readonly namespaceId: 'public';
+              readonly fields: {
                 readonly code: { readonly column: 'code' };
                 readonly id: { readonly column: 'id' };
                 readonly language: { readonly column: 'language' };
                 readonly problemId: { readonly column: 'problemId' };
                 readonly status: { readonly column: 'status' };
+                readonly testCasesPassed: { readonly column: 'testCasesPassed' };
+                readonly totalTestCases: { readonly column: 'totalTestCases' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly Test_Cases: {
+            readonly fields: {
+              readonly expected_output: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly input: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly order: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly problemId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly visibiliy: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly problem: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Problems';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['problemId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Test_Cases';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly expected_output: { readonly column: 'expected_output' };
+                readonly id: { readonly column: 'id' };
+                readonly input: { readonly column: 'input' };
+                readonly order: { readonly column: 'order' };
+                readonly problemId: { readonly column: 'problemId' };
+                readonly visibiliy: { readonly column: 'visibiliy' };
               };
             };
           };
@@ -826,6 +1193,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['adminId'];
                 };
               };
+              readonly submissionStatus: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Submission';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'User';
@@ -872,7 +1250,21 @@ type ContractBase = Omit<
               { readonly name: 'go'; readonly value: 'go' },
               { readonly name: 'rust'; readonly value: 'rust' },
               { readonly name: 'python'; readonly value: 'python' },
-              { readonly name: 'ccc'; readonly value: 'ccc' },
+              { readonly name: 'cpp'; readonly value: 'cpp' },
+            ];
+          };
+          readonly submissionStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'accepted'; readonly value: 'accepted' },
+              { readonly name: 'attempted'; readonly value: 'attempted' },
+            ];
+          };
+          readonly testCaseVisibility: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'sample'; readonly value: 'sample' },
+              { readonly name: 'hidden'; readonly value: 'hidden' },
             ];
           };
         };
@@ -897,7 +1289,15 @@ type ContractBase = Omit<
             { readonly name: 'go'; readonly value: 'go' },
             { readonly name: 'rust'; readonly value: 'rust' },
             { readonly name: 'python'; readonly value: 'python' },
-            { readonly name: 'ccc'; readonly value: 'ccc' },
+            { readonly name: 'cpp'; readonly value: 'cpp' },
+          ];
+          readonly submissionStatus: readonly [
+            { readonly name: 'accepted'; readonly value: 'accepted' },
+            { readonly name: 'attempted'; readonly value: 'attempted' },
+          ];
+          readonly testCaseVisibility: readonly [
+            { readonly name: 'sample'; readonly value: 'sample' },
+            { readonly name: 'hidden'; readonly value: 'hidden' },
           ];
         };
       };
@@ -956,6 +1356,22 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'Problems';
             readonly field: 'submitId';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Submission';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Test_Cases';
+            readonly field: 'id';
             readonly namespace: 'public';
           };
         },

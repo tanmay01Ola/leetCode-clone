@@ -21,6 +21,6 @@ export const problemBody = z.object({
 })
 
 export const submissionBody = z.object({
-    language : z.enum(['ccc' , "javascript" , 'typescript' , 'python' , 'go' , 'rust']),
+    language : z.enum(['cpp' , "javascript" , 'typescript' , 'python' , 'go' , 'rust']),
     code : z.string() 
 })

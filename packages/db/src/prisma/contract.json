@@ -12,6 +12,14 @@
       "model": "Problems",
       "namespace": "public"
     },
+    "Submission": {
+      "model": "Submission",
+      "namespace": "public"
+    },
+    "Test_Cases": {
+      "model": "Test_Cases",
+      "namespace": "public"
+    },
     "User": {
       "model": "User",
       "namespace": "public"
@@ -92,8 +100,34 @@
                 "value": "python"
               },
               {
-                "name": "ccc",
-                "value": "ccc"
+                "name": "cpp",
+                "value": "cpp"
+              }
+            ]
+          },
+          "submissionStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "accepted",
+                "value": "accepted"
+              },
+              {
+                "name": "attempted",
+                "value": "attempted"
+              }
+            ]
+          },
+          "testCaseVisibility": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "sample",
+                "value": "sample"
+              },
+              {
+                "name": "hidden",
+                "value": "hidden"
               }
             ]
           }
@@ -101,31 +135,11 @@
         "models": {
           "ProblemStatus": {
             "fields": {
-              "code": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                }
-              },
               "id": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
-                }
-              },
-              "language": {
-                "nullable": false,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
-                },
-                "valueSet": {
-                  "entityKind": "enum",
-                  "entityName": "language",
-                  "namespaceId": "public",
-                  "plane": "domain"
                 }
               },
               "problemId": {
@@ -192,14 +206,8 @@
             },
             "storage": {
               "fields": {
-                "code": {
-                  "column": "code"
-                },
                 "id": {
                   "column": "id"
-                },
-                "language": {
-                  "column": "language"
                 },
                 "problemId": {
                   "column": "problemId"
@@ -318,6 +326,36 @@
                   "model": "User",
                   "namespace": "public"
                 }
+              },
+              "submissionStatus": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "problemId"
+                  ]
+                },
+                "to": {
+                  "model": "Submission",
+                  "namespace": "public"
+                }
+              },
+              "test_Cases": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "problemId"
+                  ]
+                },
+                "to": {
+                  "model": "Test_Cases",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -352,6 +390,236 @@
               },
               "namespaceId": "public",
               "table": "Problems"
+            }
+          },
+          "Submission": {
+            "fields": {
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "language": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "language",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "problemId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "submissionStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "testCasesPassed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "totalTestCases": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "problem": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "problemId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Problems",
+                  "namespace": "public"
+                }
+              },
+              "user": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "code": {
+                  "column": "code"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "language": {
+                  "column": "language"
+                },
+                "problemId": {
+                  "column": "problemId"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "testCasesPassed": {
+                  "column": "testCasesPassed"
+                },
+                "totalTestCases": {
+                  "column": "totalTestCases"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Submission"
+            }
+          },
+          "Test_Cases": {
+            "fields": {
+              "expected_output": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "input": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "order": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "problemId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "visibiliy": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "testCaseVisibility",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              }
+            },
+            "relations": {
+              "problem": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "problemId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Problems",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "expected_output": {
+                  "column": "expected_output"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "input": {
+                  "column": "input"
+                },
+                "order": {
+                  "column": "order"
+                },
+                "problemId": {
+                  "column": "problemId"
+                },
+                "visibiliy": {
+                  "column": "visibiliy"
+                }
+              },
+              "namespaceId": "public",
+              "table": "Test_Cases"
             }
           },
           "User": {
@@ -428,6 +696,21 @@
                   "model": "Problems",
                   "namespace": "public"
                 }
+              },
+              "submissionStatus": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "Submission",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -464,37 +747,16 @@
             "ProblemStatus": {
               "checks": [
                 {
-                  "expression": "\"language\" IN ('javascript', 'typescript', 'go', 'rust', 'python', 'ccc')",
-                  "name": "ProblemStatus_language_check_032d133c",
-                  "prefix": "ProblemStatus_language_check"
-                },
-                {
                   "expression": "\"status\" IN ('not_attempted', 'attempted', 'accepted')",
                   "name": "ProblemStatus_status_check_58713bdf",
                   "prefix": "ProblemStatus_status_check"
                 }
               ],
               "columns": {
-                "code": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false
-                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
-                },
-                "language": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": false,
-                  "valueSet": {
-                    "entityKind": "valueSet",
-                    "entityName": "language",
-                    "namespaceId": "public",
-                    "plane": "storage"
-                  }
                 },
                 "problemId": {
                   "codecId": "pg/text@1",
@@ -585,14 +847,7 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "userId",
-                    "problemId"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "Problems": {
               "checks": [
@@ -701,6 +956,238 @@
               },
               "uniques": []
             },
+            "Submission": {
+              "checks": [
+                {
+                  "expression": "\"language\" IN ('javascript', 'typescript', 'go', 'rust', 'python', 'cpp')",
+                  "name": "Submission_language_check_debe9677",
+                  "prefix": "Submission_language_check"
+                },
+                {
+                  "expression": "\"status\" IN ('accepted', 'attempted')",
+                  "name": "Submission_status_check_14e98f2e",
+                  "prefix": "Submission_status_check"
+                }
+              ],
+              "columns": {
+                "code": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "language",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "problemId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "submissionStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "testCasesPassed": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "totalTestCases": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "userId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Submission_problemId_idx_0024556d"
+                  },
+                  "source": {
+                    "columns": [
+                      "problemId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Submission"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Problems"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "Submission_userId_idx_a489d58a"
+                  },
+                  "source": {
+                    "columns": [
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Submission"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "User"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "problemId"
+                  ],
+                  "name": "Submission_problemId_idx_0024556d",
+                  "prefix": "Submission_problemId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "Submission_userId_idx_a489d58a",
+                  "prefix": "Submission_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
+            "Test_Cases": {
+              "checks": [
+                {
+                  "expression": "\"visibiliy\" IN ('sample', 'hidden')",
+                  "name": "Test_Cases_visibiliy_check_5df9e9c1",
+                  "prefix": "Test_Cases_visibiliy_check"
+                }
+              ],
+              "columns": {
+                "expected_output": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "input": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "order": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "problemId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "visibiliy": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "hidden"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "testCaseVisibility",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "Test_Cases_problemId_idx_0024556d"
+                  },
+                  "source": {
+                    "columns": [
+                      "problemId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Test_Cases"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Problems"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "problemId"
+                  ],
+                  "name": "Test_Cases_problemId_idx_0024556d",
+                  "prefix": "Test_Cases_problemId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "User": {
               "checks": [
                 {
@@ -799,7 +1286,21 @@
                 "go",
                 "rust",
                 "python",
-                "ccc"
+                "cpp"
+              ]
+            },
+            "submissionStatus": {
+              "kind": "valueSet",
+              "values": [
+                "accepted",
+                "attempted"
+              ]
+            },
+            "testCaseVisibility": {
+              "kind": "valueSet",
+              "values": [
+                "sample",
+                "hidden"
               ]
             }
           }
@@ -808,10 +1309,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ecf3d823c75381e7dd9b4c535549bca199783154f907409071415c12027da275"
+    "storageHash": "d5913388dab813a413230061727df029630ac014733ed92b572096777360b54b"
   },
   "execution": {
-    "executionHash": "5ef045b0a63948919f0dd2eaaa98ed8ab6f275409a34e176060f7c5970ea5e62",
+    "executionHash": "068f2d60e59d9ca3749c1b32a217829fe3d5db31a32276397f65d3ab8ba37619",
     "mutations": {
       "defaults": [
         {
@@ -844,6 +1345,28 @@
           "ref": {
             "entry": "Problems",
             "field": "submitId",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Submission",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Test_Cases",
+            "field": "id",
             "namespace": "public"
           }
         },

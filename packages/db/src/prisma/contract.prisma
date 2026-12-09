@@ -8,6 +8,7 @@ model User {
   role Role @default(user)
   problems Problems[]
   ProblemStatus ProblemStatus[]
+  submissionStatus Submission[]
 }
 
 
@@ -24,21 +25,46 @@ model Problems {
   submitId String? @onCreate(uuid())
   adminId String @default("")
   admin User @relation(references: [id], fields: [adminId])
-
+  test_Cases Test_Cases[]
+  submissionStatus Submission[]
 } 
+
+model  Test_Cases {
+  id String @id @onCreate(uuid())
+  problemId String
+  problem Problems @relation(references: [id], fields: [problemId])
+  input String
+  expected_output String
+    visibiliy testCaseVisibility @default(hidden) 
+    order Int @default(0)
+}
+
+model Submission {
+  id String @id @onCreate(uuid())
+
+  problemId String
+  problem Problems @relation(references: [id],fields: [problemId])
+
+  userId String
+  user User @relation(references: [id],fields: [userId])
+
+    code String
+  language language
+  status submissionStatus
+  totalTestCases Int @default(0)
+  testCasesPassed Int @default(0)
+}
 
 model  ProblemStatus {
   id String @id @onCreate(uuid())
   problemId String
   problem  Problems @relation(fields: [problemId], references: [id])
-  code String
-  language language
+
   status Status @default(not_attempted)
   userId String
   user User @relation(fields: [userId] , references: [id])
 
 
-@@unique([userId , problemId])
 }
 
 enum  difficultyLevel {
@@ -47,6 +73,10 @@ enum  difficultyLevel {
   medium
   hard
 }
+enum testCaseVisibility {
+  sample
+  hidden
+}
 enum language {
   // Block keys and attributes
   javascript
@@ -54,7 +84,7 @@ enum language {
   go 
   rust 
   python
-  ccc
+  cpp
 }
 
 enum  Role {
@@ -67,4 +97,9 @@ enum  Status {
   not_attempted
    attempted
   accepted
+}
+
+enum  submissionStatus {
+     accepted
+     attempted
 }
